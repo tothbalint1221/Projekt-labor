@@ -25,5 +25,11 @@
     <PackageReference Include="Microsoft.Extensions.Configuration.UserSecrets" Version="11.0.0" />
     <PackageReference Include="Microsoft.Extensions.Hosting" Version="10.0.12" />
   </ItemGroup>
+	
+  <ItemGroup>
+	 <Compile Remove="ServiceManagerApp.Tests\**" />
+	 <None Remove="ServiceManagerApp.Tests\**" />
+	 <Page Remove="ServiceManagerApp.Tests\**" />
+  </ItemGroup>
 
 </Project>

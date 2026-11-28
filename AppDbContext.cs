@@ -12,6 +12,12 @@ public class AppDbContext : DbContext
     public DbSet<TicketPart> TicketParts => Set<TicketPart>();
     public DbSet<User> Users => Set<User>();
 
+    // app és migraciohoz
+    public AppDbContext() { }
+
+    //tesztekhez (InMemory)
+    public AppDbContext(DbContextOptions<AppDbContext> options) : base(options) { }
+
     protected override void OnConfiguring(DbContextOptionsBuilder optionsBuilder)
     {
         if (!optionsBuilder.IsConfigured)
