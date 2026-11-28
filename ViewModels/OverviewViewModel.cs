@@ -107,7 +107,10 @@ namespace ServiceManagerApp.ViewModels
         {
             return await _overviewService.GetTicketAsync(ticketId);
         }
-
+        public async Task SendStatusEmailAsync(int ticketId)
+        {
+            await _overviewService.SendStatusEmailAsync(ticketId);
+        }
 
     }
 }

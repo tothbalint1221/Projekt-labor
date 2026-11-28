@@ -58,7 +58,6 @@
             <Setter Property="Visibility" Value="Collapsed"/>
         </Style>
 
-        <!-- Keresés közben eltűnik -->
         <Style x:Key="NormalLists" TargetType="StackPanel">
             <Style.Triggers>
                 <DataTrigger Binding="{Binding ShowSearchResults}" Value="True">
@@ -67,7 +66,6 @@
             </Style.Triggers>
         </Style>
 
-        <!-- Csak keresés közben látszik -->
         <Style x:Key="SearchSection" TargetType="StackPanel">
             <Setter Property="Visibility" Value="Collapsed"/>
             <Style.Triggers>
@@ -130,6 +128,24 @@
             </Style.Triggers>
         </Style>
 
+        <Style x:Key="SendEmailButton" TargetType="Button">
+            <Setter Property="IsEnabled" Value="False"/>
+            <Style.Triggers>
+                <DataTrigger Binding="{Binding Status}" Value="Diagnosing">
+                    <Setter Property="IsEnabled" Value="True"/>
+                </DataTrigger>
+                <DataTrigger Binding="{Binding Status}" Value="InRepair">
+                    <Setter Property="IsEnabled" Value="True"/>
+                </DataTrigger>
+                <DataTrigger Binding="{Binding Status}" Value="Finished">
+                    <Setter Property="IsEnabled" Value="True"/>
+                </DataTrigger>
+                <DataTrigger Binding="{Binding Status}" Value="Cancelled">
+                    <Setter Property="IsEnabled" Value="True"/>
+                </DataTrigger>
+            </Style.Triggers>
+        </Style>
+
         <ControlTemplate x:Key="TicketHeader" TargetType="Control">
             <Border Background="#F4F4F4" CornerRadius="6,6,0,0">
                 <Grid Margin="12,8">
@@ -139,7 +155,7 @@
                         <ColumnDefinition Width="110"/>
                         <ColumnDefinition Width="100"/>
                         <ColumnDefinition Width="130"/>
-                        <ColumnDefinition Width="80"/>
+                        <ColumnDefinition Width="150"/>
                     </Grid.ColumnDefinitions>
                     <TextBlock Grid.Column="0" Text="Ticket" Style="{StaticResource HeaderText}"/>
                     <TextBlock Grid.Column="1" Text="Customer / equipment" Style="{StaticResource HeaderText}"/>
@@ -159,7 +175,7 @@
                         <ColumnDefinition Width="110"/>
                         <ColumnDefinition Width="100"/>
                         <ColumnDefinition Width="130"/>
-                        <ColumnDefinition Width="80"/>
+                        <ColumnDefinition Width="150"/>
                     </Grid.ColumnDefinitions>
 
                     <TextBlock Grid.Column="0" Text="{Binding Id, StringFormat='#{0}'}"
@@ -188,9 +204,14 @@
                                Foreground="#555555" VerticalAlignment="Center"
                                TextTrimming="CharacterEllipsis"/>
 
-                    <Button Grid.Column="5" Content="Details" Padding="8,3"
-                            HorizontalAlignment="Right" VerticalAlignment="Center"
-                            Click="BtnDetails_Click"/>
+                    <StackPanel Grid.Column="5" Orientation="Horizontal"
+                                HorizontalAlignment="Right" VerticalAlignment="Center">
+                        <Button Content="Send" Padding="8,3" Margin="0,0,6,0"
+                                Style="{StaticResource SendEmailButton}"
+                                Click="BtnSendEmail_Click"/>
+                        <Button Content="Details" Padding="8,3"
+                                Click="BtnDetails_Click"/>
+                    </StackPanel>
                 </Grid>
             </Border>
         </DataTemplate>
@@ -238,7 +259,6 @@
                 </Border>
             </UniformGrid>
 
-            <!-- Normál nézet: aktív és átvehető ticketek -->
             <StackPanel Style="{StaticResource NormalLists}">
                 <Grid Margin="0,24,0,8">
                     <TextBlock Text="{Binding ActiveTitle, FallbackValue='Active tickets'}" Style="{StaticResource SectionTitle}"/>
@@ -292,7 +312,6 @@
                 </Border>
             </StackPanel>
 
-            <!-- Keresés közben: találatok -->
             <StackPanel Style="{StaticResource SearchSection}">
                 <Grid Margin="0,24,0,8">
                     <TextBlock Text="Search results" Style="{StaticResource SectionTitle}"/>

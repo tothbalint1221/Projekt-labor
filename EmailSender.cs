@@ -35,7 +35,7 @@ public class EmailSender
                 $"A(z) {equipment} nevű felszerlése jelenleg javítás alatt van.\nAz eszközét nem sokára átveheti"),
             Status.Finished => (
                 $"A(z) {equipment} készen áll az átvételre",
-                $"Tisztelt {name}!\nA(z) {equipment} eszközét átveheti üzletünk nyitvatartása szerint.\nFizetendő összeg: {cost} Ft"),
+                $"Tisztelt {name}!\nA(z) {equipment} eszközét átveheti üzletünk nyitvatartása szerint.\nFizetendő összeg: {cost:N0} Ft"),
             Status.Cancelled => (
                 $"A(z) {equipment} javítása eltörlésre került",
                 $"Kérjük jöjjön be átvenni {equipment} nevű eszközét üzletünk nyitvatartása szerint"),

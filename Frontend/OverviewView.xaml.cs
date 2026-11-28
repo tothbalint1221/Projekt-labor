@@ -76,6 +76,30 @@ namespace ServiceManagerApp.Frontend
 
         }
 
+        private async void BtnSendEmail_Click(object sender, RoutedEventArgs eventArgs)
+        {
+            var button = (Button)sender;
+            var summary = (TicketSummary)button.DataContext;
+
+            button.IsEnabled = false;
+            try
+            {
+                await _viewModel.SendStatusEmailAsync(summary.Id);
+
+                MessageBox.Show("The email was sent successfully.", "Email Sent",
+                    MessageBoxButton.OK, MessageBoxImage.Information);
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show($"Could not send the email:\n\n{ex.Message}", "Email Send Error",
+                    MessageBoxButton.OK, MessageBoxImage.Error);
+            }
+            finally
+            {
+                button.IsEnabled = true;
+            }
+        }
+
 
     }
 }

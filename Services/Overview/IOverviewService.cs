@@ -14,5 +14,7 @@ namespace ServiceManagerApp.Services.Overview
 
         Task<ServiceTicket?> GetTicketAsync(int ticketId);
 
+        Task SendStatusEmailAsync(int ticketId);
+
     }
 }
