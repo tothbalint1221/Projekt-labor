@@ -60,6 +60,15 @@ public partial class UserView : UserControl
     {
         try
         {
+            if (!(userSession.IsSignedIn && userSession.CurrentUser.Role == Role.Admin))
+            {
+                MessageBox.Show(
+                    "You do not have permission for this action.",
+                    "Permission Denied",
+                    MessageBoxButton.OK,
+                    MessageBoxImage.Warning);
+                return;
+            }
             if (string.IsNullOrWhiteSpace(txtUserName.Text) ||
                 string.IsNullOrWhiteSpace(txtUserPassword.Text) ||
                 string.IsNullOrWhiteSpace(txtUserPhone.Text) ||
@@ -108,9 +117,13 @@ public partial class UserView : UserControl
 
     private void BtnUserEdit(object sender, RoutedEventArgs e)
     {
-        if(userSession.CurrentUser?.Role != Role.Admin)
+        if (!(userSession.IsSignedIn && userSession.CurrentUser.Role == Role.Admin))
         {
-            MessageBox.Show("You do not have permission to edit users.", "Permission Denied", MessageBoxButton.OK, MessageBoxImage.Warning);
+            MessageBox.Show(
+                "You do not have permission for this action.",
+                "Permission Denied",
+                MessageBoxButton.OK,
+                MessageBoxImage.Warning);
             return;
         }
         if (sender is Button button && button.DataContext is User selectedUser)
@@ -123,12 +136,30 @@ public partial class UserView : UserControl
 
     private async void BtnDeleteUserAsync(object sender, RoutedEventArgs e)
     {
+        if (!(userSession.IsSignedIn && userSession.CurrentUser.Role == Role.Admin))
+        {
+            MessageBox.Show(
+                "You do not have permission for this action.",
+                "Permission Denied",
+                MessageBoxButton.OK,
+                MessageBoxImage.Warning);
+            return;
+        }
         MessageBoxResult userResponse = MessageBox.Show("Are you sure you want to delete the user?", "Confirm Deletion", MessageBoxButton.YesNo, MessageBoxImage.Question);
         if (userResponse != MessageBoxResult.Yes) return;
         try
         {
             if (sender is Button button && button.DataContext is User selectedUser)
             {
+                if (userSession.CurrentUser.Id == selectedUser.Id)
+                {
+                    MessageBox.Show(
+                        "You cannot delete yourself.",
+                        "Deletion Error",
+                        MessageBoxButton.OK,
+                        MessageBoxImage.Warning);
+                    return;
+                }
                 await userRepository.DeleteAsync(selectedUser);
 
                 await LoadUsersAsync();

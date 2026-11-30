@@ -1,9 +1,10 @@
+using ServiceManagerApp.Repositories;
+using ServiceManagerApp.Services.Users;
 using System.Collections.ObjectModel;
 using System.Globalization;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Threading;
-using ServiceManagerApp.Repositories;
 
 namespace ServiceManagerApp;
 
@@ -11,11 +12,13 @@ public partial class PartsView : UserControl
 {
     private readonly PartRepository partRepository;
     private readonly ObservableCollection<Part> parts = new();
+    private readonly UserSession userSession;
 
-    public PartsView(PartRepository partRepository)
+    public PartsView(PartRepository partRepository, UserSession userSession)
     {
         InitializeComponent();
         this.partRepository = partRepository;
+        this.userSession = userSession;
 
         Loaded += async (s, e) => await LoadPartsAsync();
     }
@@ -91,6 +94,15 @@ public partial class PartsView : UserControl
 
     private async void BtnDeletePartAsync(object sender, RoutedEventArgs e)
     {
+        if (!userSession.IsSignedIn || userSession.CurrentUser.Role == Role.Technician)
+        {
+            MessageBox.Show(
+                "You do not have permission for this action.",
+                "Permission Denied",
+                MessageBoxButton.OK,
+                MessageBoxImage.Warning);
+            return;
+        }
         try
         {
             if (sender is Button button && button.DataContext is Part selectedPart)

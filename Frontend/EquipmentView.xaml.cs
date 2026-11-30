@@ -5,6 +5,7 @@ using System.Windows.Controls;
 using Microsoft.IdentityModel.Tokens;
 using ServiceManagerApp.Frontend;
 using ServiceManagerApp.Repositories;
+using ServiceManagerApp.Services.Users;
 
 namespace ServiceManagerApp;
 
@@ -16,13 +17,15 @@ public partial class EquipmentView : UserControl
     private readonly EquipmentRepository equipmentRepository;
     private readonly CustomerRepository customerRepository;
     private readonly FaultRepository faultRepository;
+    private readonly UserSession userSession;
     private ObservableCollection<Equipment> equipments = new ObservableCollection<Equipment>();
-    public EquipmentView(EquipmentRepository equipmentRepository, CustomerRepository customerRepository, FaultRepository faultRepository)
+    public EquipmentView(EquipmentRepository equipmentRepository, CustomerRepository customerRepository, FaultRepository faultRepository, UserSession userSession)
     {
         InitializeComponent();
         this.equipmentRepository = equipmentRepository;
         this.customerRepository = customerRepository;
         this.faultRepository = faultRepository;
+        this.userSession = userSession;
 
         Loaded += async (s, e) => await LoadEquipmentsAsync();
     }
@@ -102,6 +105,16 @@ public partial class EquipmentView : UserControl
 
     private async void BtnDeleteEquipmentAsync(object sender, RoutedEventArgs e)
     {
+        if (!userSession.IsSignedIn || userSession.CurrentUser.Role == Role.Technician)
+        {
+            MessageBox.Show(
+                "You do not have permission for this action.",
+                "Permission Denied",
+                MessageBoxButton.OK,
+                MessageBoxImage.Warning);
+            return;
+        }
+
         try
         {
             if (sender is Button button && button.DataContext is Equipment selectedEquipment)
