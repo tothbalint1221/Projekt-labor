@@ -99,6 +99,15 @@ public class DataSeeder
                 Email = "admin@example.com",
                 Address = "8200 Veszprém, Próba tér 1.",
                 Role = Role.Admin
+            },
+            new User
+            {
+                Name = "csak hogy be lehessen lepni 6 betuvel",
+                Password = "asd",
+                Phonenumber = "+36 30 555 0105",
+                Email = "asd",
+                Address = "8200 Veszprém, Minta utca 1.",
+                Role = Role.Admin
             }
 
         };

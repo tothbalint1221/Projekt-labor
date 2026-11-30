@@ -4,6 +4,7 @@ using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Threading;
 using ServiceManagerApp.Repositories;
+using ServiceManagerApp.Services.Users;
 
 namespace ServiceManagerApp;
 
@@ -13,11 +14,13 @@ namespace ServiceManagerApp;
 public partial class CustomerView : UserControl
 {
     private readonly CustomerRepository customerRepository;
+    private readonly UserSession userSession;
     private ObservableCollection<Customer> customers = new ObservableCollection<Customer>();
-    public CustomerView(CustomerRepository customerRepository)
+    public CustomerView(CustomerRepository customerRepository, UserSession userSession)
     {
         InitializeComponent();
         this.customerRepository = customerRepository;
+        this.userSession = userSession;
 
         Loaded += async (s, e) => await LoadCustomersAsync();
     }
@@ -96,6 +99,16 @@ public partial class CustomerView : UserControl
 
     private async void BtnDeleteCustomerAsync(object sender, RoutedEventArgs e)
     {
+        if (!userSession.IsSignedIn || userSession.CurrentUser.Role == Role.Technician)
+        {
+            MessageBox.Show(
+                "You do not have permission for this action.",
+                "Permission Denied",
+                MessageBoxButton.OK,
+                MessageBoxImage.Warning);
+            return;
+        }
+
         try
         {
             if (sender is Button button && button.DataContext is Customer selectedCustomer)

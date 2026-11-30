@@ -26,8 +26,9 @@ namespace ServiceManagerApp.Repositories
         }
         public async Task<(User? User, string? Reason)> LoginAsync(string email, string password)
         {
-            var user = await DbSet.SingleOrDefaultAsync(
-                u => u.Email == email.Trim());
+            var user = await DbSet
+                .AsNoTracking()
+                .SingleOrDefaultAsync(u => u.Email == email.Trim());
 
             if (user == null)
                 return (null,"No user was found with this email!");

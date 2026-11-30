@@ -69,6 +69,17 @@ public partial class ServiceTicketView : UserControl
     {
         try
         {
+            // Uncomment to disallow technicians adding tickets, wasnt discussed so im letting them create tickets
+            //if (userSession.IsSignedIn && userSession.CurrentUser.Role == Role.Technician)
+            //{
+            //    MessageBox.Show(
+            //        "You do not have permission for this action.",
+            //        "Permission Denied",
+            //        MessageBoxButton.OK,
+            //        MessageBoxImage.Warning);
+            //    return;
+            //}
+
             if (cmbEquipments.SelectedValue is not int equipmentId)
             {
                 MessageBox.Show("Please select an equipment.", "Validation Error", MessageBoxButton.OK, MessageBoxImage.Warning);
@@ -96,6 +107,15 @@ public partial class ServiceTicketView : UserControl
         {
             if (sender is Button button && button.DataContext is ServiceTicket selectedServiceTicket)
             {
+                if (!userSession.IsSignedIn || userSession.CurrentUser.Role == Role.Technician)
+                {
+                    MessageBox.Show(
+                        "You do not have permission for this action.",
+                        "Permission Denied",
+                        MessageBoxButton.OK,
+                        MessageBoxImage.Warning);
+                    return;
+                }
                 await serviceTicketRepository.DeleteAsync(selectedServiceTicket);
 
                 await LoadServiceTicketsAsync();
@@ -111,6 +131,18 @@ public partial class ServiceTicketView : UserControl
     {
         if (sender is Button button && button.DataContext is ServiceTicket selectedServiceTicket)
         {
+            if (!userSession.IsSignedIn || userSession.CurrentUser.Role == Role.Technician)
+            {
+                if ( selectedServiceTicket.UserId != userSession.CurrentUser.Id )
+                {
+                    MessageBox.Show(
+                        "You do not have permission for this action.",
+                        "Permission Denied",
+                        MessageBoxButton.OK,
+                        MessageBoxImage.Warning);
+                    return;
+                }
+            }
             var detailsWindow = new ServiceTicketDetails(selectedServiceTicket, serviceTicketRepository, userRepository, userSession, faultRepository, partRepository, ticketPartRepository)
             {
                 Owner = Window.GetWindow(this)
@@ -124,6 +156,16 @@ public partial class ServiceTicketView : UserControl
     {
         if (sender is not Button button || button.DataContext is not ServiceTicket selectedServiceTicket)
         {
+            return;
+        }
+
+        if (!userSession.IsSignedIn || userSession.CurrentUser.Role == Role.Technician)
+        {
+            MessageBox.Show(
+                "You do not have permission for this action.",
+                "Permission Denied",
+                MessageBoxButton.OK,
+                MessageBoxImage.Warning);
             return;
         }
 
